@@ -1,0 +1,86 @@
+########################################
+###         HEALTH CHECK             ###
+########################################
+GET http://localhost:4000/
+
+
+########################################
+###           ROUTES API             ###
+########################################
+
+### Get all routes
+GET http://localhost:4000/routes
+
+
+########################################
+###        COMPLIANCE API            ###
+########################################
+
+### Get CB result for a ship route
+GET http://localhost:4000/compliance/cb?shipId=1&year=2024
+
+
+########################################
+###          BANKING API             ###
+########################################
+
+### Bank surplus (ship 1 → +10)
+POST http://localhost:4000/banking/bank
+Content-Type: application/json
+
+{
+  "shipId": 1,
+  "year": 2024,
+  "amount": 10
+}
+
+### Apply surplus (ship 1 → -5)
+POST http://localhost:4000/banking/apply
+Content-Type: application/json
+
+{
+  "shipId": 1,
+  "year": 2024,
+  "amount": 5
+}
+
+### View banking records for ship 1
+GET http://localhost:4000/banking/records?shipId=1&year=2024
+
+
+########################################
+###      OPTIONAL: SHIP 2 BANK        ###
+########################################
+
+### Bank for ship 2 (optional)
+POST http://localhost:4000/banking/bank
+Content-Type: application/json
+
+{
+  "shipId": 2,
+  "year": 2024,
+  "amount": 4
+}
+
+### View banking records for ship 2
+GET http://localhost:4000/banking/records?shipId=2&year=2024
+
+
+########################################
+###            POOLING API           ###
+########################################
+
+### Create a pool for ships 1 & 2
+POST http://localhost:4000/pooling/create
+Content-Type: application/json
+
+{
+  "year": 2024,
+  "shipIds": [1, 2]
+}
+
+### Get pools for year 2024
+GET http://localhost:4000/pooling/list?year=2024
+
+### Delete a pool
+DELETE http://localhost:4000/pooling/delete/1

@@ -1,0 +1,69 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. Routes Table (Stores vessel journey data)
+model Route {
+  id              String  @id @default(uuid())
+  routeId         String  @unique @map("route_id") // e.g. "R001"
+  vesselType      String  @map("vessel_type")
+  fuelType        String  @map("fuel_type")
+  year            Int
+  ghgIntensity    Float   @map("ghg_intensity")
+  fuelConsumption Float   @map("fuel_consumption")
+  distance        Float
+  totalEmissions  Float   @map("total_emissions")
+  isBaseline      Boolean @default(false) @map("is_baseline")
+
+  @@map("routes")
+}
+
+// 2. Compliance Balance Table (Stores calculated CB per ship/year)
+model ShipCompliance {
+  id        String @id @default(uuid())
+  shipId    String @map("ship_id")
+  year      Int
+  cb_gco2eq Float  @map("cb_gco2eq") // The core compliance balance value
+
+  @@unique([shipId, year]) // One record per ship per year
+  @@map("ship_compliance")
+}
+
+// 3. Banking Table (Stores banked surplus)
+model BankEntry {
+  id            String   @id @default(uuid())
+  shipId        String   @map("ship_id")
+  year          Int
+  amount_gco2eq Float    @map("amount_gco2eq")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("bank_entries")
+}
+
+// 4. Pooling Tables (Manages groups of ships)
+model Pool {
+  id        String       @id @default(uuid())
+  year      Int
+  createdAt DateTime     @default(now()) @map("created_at")
+  members   PoolMember[]
+
+  @@map("pools")
+}
+
+model PoolMember {
+  id       String @id @default(uuid())
+  poolId   String @map("pool_id")
+  shipId   String @map("ship_id")
+  cbBefore Float  @map("cb_before")
+  cbAfter  Float  @map("cb_after")
+  pool     Pool   @relation(fields: [poolId], references: [id])
+
+  @@map("pool_members")
+}
